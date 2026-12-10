@@ -273,6 +273,10 @@ EOF
     if [[ ! -f /etc/V2bX/custom_inbound.json ]]; then
         cp custom_inbound.json /etc/V2bX/
     fi
+    # sing 核心需要 sing_origin.json；旧版发布包未附带该文件，仅在包内存在时拷贝
+    if [[ ! -f /etc/V2bX/sing_origin.json && -f sing_origin.json ]]; then
+        cp sing_origin.json /etc/V2bX/
+    fi
     curl -o /usr/bin/V2bX -Ls https://raw.githubusercontent.com/maogepw/V2bX/dev_new/scripts/V2bX.sh
     chmod +x /usr/bin/V2bX
     if [ ! -L /usr/bin/v2bx ]; then

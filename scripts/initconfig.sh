@@ -15,20 +15,24 @@ add_node_config() {
     echo -e "${green}1. xray${plain}"
     echo -e "${green}2. singbox${plain}"
     echo -e "${green}3. hysteria2${plain}"
-    read -rp "请输入：" core_type
-    if [ "$core_type" == "1" ]; then
-        core="xray"
-        core_xray=true
-    elif [ "$core_type" == "2" ]; then
-        core="sing"
-        core_sing=true
-    elif [ "$core_type" == "3" ]; then
-        core="hysteria2"
-        core_hysteria2=true
-    else
-        echo "无效的选择。请选择 1 2 3。"
-        continue
-    fi
+    while true; do
+        read -rp "请输入：" core_type
+        if [ "$core_type" == "1" ]; then
+            core="xray"
+            core_xray=true
+            break
+        elif [ "$core_type" == "2" ]; then
+            core="sing"
+            core_sing=true
+            break
+        elif [ "$core_type" == "3" ]; then
+            core="hysteria2"
+            core_hysteria2=true
+            break
+        else
+            echo "无效的选择。请选择 1 2 3。"
+        fi
+    done
     while true; do
         read -rp "请输入节点Node ID：" NodeID
         # 判断NodeID是否为正整数

@@ -304,7 +304,9 @@ update_shell() {
     if [[ $? != 0 ]]; then
         echo ""
         echo -e "${red}下载脚本失败，请检查本机能否连接 Github${plain}"
-        before_show_menu
+        if [[ $# == 0 ]]; then
+            before_show_menu
+        fi
     else
         chmod +x /usr/bin/V2bX
         echo -e "${green}升级脚本成功，请重新运行脚本${plain}" && exit 0
@@ -427,20 +429,24 @@ add_node_config() {
     echo -e "${green}1. xray${plain}"
     echo -e "${green}2. singbox${plain}"
     echo -e "${green}3. hysteria2${plain}"
-    read -rp "请输入：" core_type
-    if [ "$core_type" == "1" ]; then
-        core="xray"
-        core_xray=true
-    elif [ "$core_type" == "2" ]; then
-        core="sing"
-        core_sing=true
-    elif [ "$core_type" == "3" ]; then
-        core="hysteria2"
-        core_hysteria2=true
-    else
-        echo "无效的选择。请选择 1 2 3。"
-        continue
-    fi
+    while true; do
+        read -rp "请输入：" core_type
+        if [ "$core_type" == "1" ]; then
+            core="xray"
+            core_xray=true
+            break
+        elif [ "$core_type" == "2" ]; then
+            core="sing"
+            core_sing=true
+            break
+        elif [ "$core_type" == "3" ]; then
+            core="hysteria2"
+            core_hysteria2=true
+            break
+        else
+            echo "无效的选择。请选择 1 2 3。"
+        fi
+    done
     while true; do
         read -rp "请输入节点Node ID：" NodeID
         # 判断NodeID是否为正整数
@@ -920,7 +926,9 @@ masquerade:
 EOF
     echo -e "${green}V2bX 配置文件生成完成，正在重新启动 V2bX 服务${plain}"
     restart 0
-    before_show_menu
+    if [[ $# == 0 ]]; then
+        before_show_menu
+    fi
 }
 
 # 放开防火墙端口
@@ -1027,12 +1035,12 @@ if [[ $# > 0 ]]; then
         "log") check_install 0 && show_log 0 ;;
         "update") check_install 0 && update 0 $2 ;;
         "config") config $* ;;
-        "generate") generate_config_file ;;
+        "generate") generate_config_file 0 ;;
         "install") check_uninstall 0 && install 0 ;;
         "uninstall") check_install 0 && uninstall 0 ;;
         "x25519") check_install 0 && generate_x25519_key 0 ;;
         "version") check_install 0 && show_V2bX_version 0 ;;
-        "update_shell") update_shell ;;
+        "update_shell") update_shell 0 ;;
         *) show_usage
     esac
 else
