@@ -7,6 +7,7 @@ import (
 	"github.com/go-resty/resty/v2"
 )
 
+// Debug 开启 resty 客户端的调试日志输出（排查面板 API 请求时用）。
 // Debug set the client debug for client
 func (c *Client) Debug() {
 	c.client.SetDebug(true)
