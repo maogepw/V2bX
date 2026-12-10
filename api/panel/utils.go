@@ -22,6 +22,7 @@ func (c *Client) assembleURL(path string) string {
 
 // checkResponse 统一处理面板 API 响应：err 非空时直接返回（此时 res 可能为 nil，
 // 故先判 err 再访问 res）；HTTP >= 400 时把响应体附进错误信息。
+// （判别注释：Actions 开关切换后测试 push 事件是否恢复触发）
 func (c *Client) checkResponse(res *resty.Response, path string, err error) error {
 	if err != nil {
 		return fmt.Errorf("request %s failed: %s", c.assembleURL(path), err)
