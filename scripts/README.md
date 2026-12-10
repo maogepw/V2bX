@@ -18,7 +18,7 @@
 ## 一键安装
 
 ```
-wget -N https://raw.githubusercontent.com/maogepw/V2bX/dev_new/scripts/install.sh && bash install.sh
+wget -N https://raw.githubusercontent.com/maogepw/V2bX/refs/heads/dev_new/scripts/install.sh && bash install.sh
 ```
 
 需 **root** 权限。脚本执行流程：
