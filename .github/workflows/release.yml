@@ -1,3 +1,5 @@
+# 触发说明：push 到 master/dev_new 且改动 *.go/go.mod/go.sum/本文件时构建 artifact；
+# 打 tag 发布(release published)时构建并上传资产到该 Release。
 name: Build and Release
 
 on:
