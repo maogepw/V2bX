@@ -132,9 +132,17 @@ install_V2bX() {
     cd /usr/local/V2bX/
 
     if  [ $# == 0 ] ;then
-        last_version=$(curl -Ls "https://api.github.com/repos/maogepw/V2bX/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+        # 取最新版本号：优先用 releases/latest 的 302 跳转（不消耗 API 配额），
+        # 拿不到再退回 atom feed，最后才用 GitHub API（未登录每小时仅 60 次，只当兜底）
+        last_version=$(curl -Ls -o /dev/null -w '%{url_effective}' "https://github.com/maogepw/V2bX/releases/latest" | sed -E 's#.*/tag/##')
+        if [[ "$last_version" == *"/"* || -z "$last_version" ]]; then
+            last_version=$(curl -Ls "https://github.com/maogepw/V2bX/releases.atom" | grep -oE '/releases/tag/[^"]+' | head -n 1 | sed -E 's#.*/tag/##')
+        fi
+        if [[ "$last_version" == *"/"* || -z "$last_version" ]]; then
+            last_version=$(curl -Ls "https://api.github.com/repos/maogepw/V2bX/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+        fi
         if [[ ! -n "$last_version" ]]; then
-            echo -e "${red}检测 V2bX 版本失败，可能是超出 Github API 限制，请稍后再试，或手动指定 V2bX 版本安装${plain}"
+            echo -e "${red}检测 V2bX 版本失败，请稍后再试，或手动指定版本安装：bash install.sh v0.4.2${plain}"
             exit 1
         fi
         echo -e "检测到 V2bX 最新版本：${last_version}，开始安装"
@@ -252,7 +260,7 @@ EOF
     if [[ ! -f /etc/V2bX/custom_inbound.json ]]; then
         cp custom_inbound.json /etc/V2bX/
     fi
-    curl -o /usr/bin/V2bX -Ls https://raw.githubusercontent.com/maogepw/V2bX-script/master/V2bX.sh
+    curl -o /usr/bin/V2bX -Ls https://raw.githubusercontent.com/maogepw/V2bX/dev_new/scripts/V2bX.sh
     chmod +x /usr/bin/V2bX
     if [ ! -L /usr/bin/v2bx ]; then
         ln -s /usr/bin/V2bX /usr/bin/v2bx
@@ -284,7 +292,7 @@ EOF
     if [[ $first_install == true ]]; then
         read -rp "检测到你为第一次安装V2bX,是否自动直接生成配置文件？(y/n): " if_generate
         if [[ $if_generate == [Yy] ]]; then
-            curl -o ./initconfig.sh -Ls https://raw.githubusercontent.com/maogepw/V2bX-script/master/initconfig.sh
+            curl -o ./initconfig.sh -Ls https://raw.githubusercontent.com/maogepw/V2bX/dev_new/scripts/initconfig.sh
             source initconfig.sh
             rm initconfig.sh -f
             generate_config_file

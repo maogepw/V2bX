@@ -20,7 +20,7 @@
 ### 一键安装（Linux）
 
 ```
-wget -N https://raw.githubusercontent.com/maogepw/V2bX-script/master/install.sh && bash install.sh
+wget -N https://raw.githubusercontent.com/maogepw/V2bX/dev_new/scripts/install.sh && bash install.sh
 ```
 
 ### 手动下载

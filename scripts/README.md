@@ -14,5 +14,5 @@ Find the source code here: [maogepw/V2bX](https://github.com/maogepw/V2bX)（基
 # 一键安装
 
 ```
-wget -N https://raw.githubusercontent.com/maogepw/V2bX-script/master/install.sh && bash install.sh
+wget -N https://raw.githubusercontent.com/maogepw/V2bX/dev_new/scripts/install.sh && bash install.sh
 ```
