@@ -123,6 +123,19 @@ check_status() {
     fi
 }
 
+# 解析下载资产地址：新版命名为 V2bX-linux-{64,arm64}.zip；
+# v0.4.2 及更早版本的 arm64 资产名为 V2bX-linux-arm64-v8a.zip，
+# 主地址不存在时自动回退旧命名，保证新旧 Release 均可安装
+resolve_asset_url() {
+    local version=$1
+    local base="https://github.com/maogepw/V2bX/releases/download/${version}"
+    local url="${base}/V2bX-linux-${arch}.zip"
+    if [[ "$arch" == "arm64" ]] && ! curl -fsIL -o /dev/null --max-time 15 "$url"; then
+        url="${base}/V2bX-linux-arm64-v8a.zip"
+    fi
+    echo "$url"
+}
+
 install_V2bX() {
     if [[ -e /usr/local/V2bX/ ]]; then
         rm -rf /usr/local/V2bX/
@@ -146,14 +159,14 @@ install_V2bX() {
             exit 1
         fi
         echo -e "检测到 V2bX 最新版本：${last_version}，开始安装"
-        wget --no-check-certificate -N --progress=bar -O /usr/local/V2bX/V2bX-linux.zip https://github.com/maogepw/V2bX/releases/download/${last_version}/V2bX-linux-${arch}.zip
+        wget --no-check-certificate -N --progress=bar -O /usr/local/V2bX/V2bX-linux.zip "$(resolve_asset_url "$last_version")"
         if [[ $? -ne 0 ]]; then
             echo -e "${red}下载 V2bX 失败，请确保你的服务器能够下载 Github 的文件${plain}"
             exit 1
         fi
     else
         last_version=$1
-        url="https://github.com/maogepw/V2bX/releases/download/${last_version}/V2bX-linux-${arch}.zip"
+        url="$(resolve_asset_url "$last_version")"
         echo -e "开始安装 V2bX $1"
         wget --no-check-certificate -N --progress=bar -O /usr/local/V2bX/V2bX-linux.zip ${url}
         if [[ $? -ne 0 ]]; then
